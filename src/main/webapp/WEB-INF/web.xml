@@ -17,6 +17,6 @@
   </servlet>
   <servlet-mapping>
     <servlet-name>SimpleServer</servlet-name>
-    <url-pattern>/service</url-pattern>
+    <url-pattern>/service/*</url-pattern>
   </servlet-mapping>
 </web-app>
