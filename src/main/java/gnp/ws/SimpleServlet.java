@@ -6,6 +6,18 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.util.Date;
 import java.util.Enumeration;
+import java.util.Optional;
+
+import org.pac4j.core.context.CallContext;
+import org.pac4j.core.context.WebContext;
+import org.pac4j.core.context.session.SessionStore;
+import org.pac4j.core.profile.ProfileManager;
+import org.pac4j.core.profile.UserProfile;
+import org.pac4j.jee.context.JEEContext;
+import org.pac4j.jee.context.JEEContextFactory;
+import org.pac4j.jee.context.JEEFrameworkParameters;
+import org.pac4j.jee.context.session.JEESessionStore;
+import org.pac4j.jee.context.session.JEESessionStoreFactory;
 
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
@@ -14,13 +26,15 @@ import jakarta.servlet.http.*;
 /**
  * Servlet implementation class SimpleServer
  */
-public class SimpleServer extends HttpServlet {
+public class SimpleServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
+    public static final String SERVICE_PATH = "service";
+    
     /**
      * Default constructor. 
      */
-    public SimpleServer() {
+    public SimpleServlet() {
 		System.out.println("SimpleServerlet constructor.");
     }
 
@@ -55,15 +69,72 @@ public class SimpleServer extends HttpServlet {
                                                 .append("with scheme:")
 												.append(request.getScheme());
         
-        LoggingResponseWrapper wrappedResponse = new LoggingResponseWrapper(response);
-        PrintWriter responseWriter = wrappedResponse.getWriter();
+		// 1. Wrap the request in pac4j's context
+        JEEFrameworkParameters parameters = new JEEFrameworkParameters(request, response);
+        
+        WebContext webContext = JEEContextFactory.INSTANCE.newContext(parameters);
+        SessionStore sessionStore =  JEESessionStoreFactory.INSTANCE.newSessionStore(parameters); 
+//        CallContext callContext = new CallContext(webContext, sessionStore);
+       
+        // 2. Initialize the ProfileManager
+        ProfileManager manager = new ProfileManager(webContext, sessionStore);
+        
+        // 3. Extract the profile
+        if ( manager.getProfile().isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        }
+        /*
+        .ifPresentOrElse(profile -> {
+            
+            // The unique identifier for the user
+            String uuid = profile.getId(); 
+            
+            // Extract attributes (Keycloak standardizes these as strings)
+            String email = (String) profile.getAttribute("email");
+            String firstName = (String) profile.getAttribute("given_name");
+            String lastName = (String) profile.getAttribute("family_name");
+
+            try {
+                response.setContentType("text/plain");
+                PrintWriter out = response.getWriter();
+                out.println("User UUID: " + uuid);
+                out.println("User Email: " + email);
+                out.println("User Name: " + lastName + ", " + firstName);
+                out.println("Full Profile Data: " + profile.getAttributes());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            
+        }, () -> {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        });
+        */
+//        LoggingResponseWrapper wrappedResponse = new LoggingResponseWrapper(response);
+            Optional<UserProfile> opt = manager.getProfile();
+            UserProfile profile = opt.get();
+            String uuid = profile.getId(); 
+            
+            // Extract attributes (Keycloak standardizes these as strings)
+            String email = (String) profile.getAttribute("email");
+            String firstName = (String) profile.getAttribute("given_name");
+            String lastName = (String) profile.getAttribute("family_name");
+
+        response.setContentType("text/plain");
+        PrintWriter responseWriter = response.getWriter();
 		String msg = msgOut.toString();
 		System.out.println(msg);
 		responseWriter.println(msg);
+        System.out.println("User UUID: " + uuid);
+        responseWriter.println("User UUID: " + uuid);
+        System.out.println("User Email: " + email);
+        responseWriter.println("User Email: " + email);
+        System.out.println("User Name: " + lastName + ", " + firstName);
+        responseWriter.println("User Name: " + lastName + ", " + firstName);
+        System.out.println("Full Profile Data: " + profile.getAttributes());
+        responseWriter.println("Full Profile Data: " + profile.getAttributes());
         dumpRequestHeaders(request, responseWriter);
-        dumpResponseHeaders(wrappedResponse, responseWriter);
-		response.getWriter().append(msg);
-        response.getWriter().flush();
+        dumpResponseHeaders(response, responseWriter);
+        responseWriter.flush();
         response.flushBuffer();
 	}
     
@@ -78,7 +149,7 @@ public class SimpleServer extends HttpServlet {
             writer.println("  " + name + " :\t" + header);
         }
 	}
-	protected void dumpResponseHeaders(HttpServletResponseWrapper resp, PrintWriter writer) {
+	protected void dumpResponseHeaders(HttpServletResponse resp, PrintWriter writer) {
         System.out.println(">>> Response Headers:");
         writer.println(">>> Response Headers:");
         resp.getHeaderNames().forEach(headerName -> {

@@ -9,6 +9,15 @@
     <welcome-file>default.jsp</welcome-file>
     <welcome-file>default.htm</welcome-file>
   </welcome-file-list>
+  <!--
+  <filter>
+    <filter-name>KeycloakFilter</filter-name>
+    <filter-class>gnp.ws.KeycloakAuthFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>KeycloakFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>  -->
   <servlet>
     <description>A basic servlet server</description>
     <display-name>SimpleServer</display-name>
@@ -17,6 +26,8 @@
   </servlet>
   <servlet-mapping>
     <servlet-name>SimpleServer</servlet-name>
-    <url-pattern>/service/*</url-pattern>
+    <url-pattern>/</url-pattern>
+    <url-pattern>/service</url-pattern>
+    <url-pattern>/callback</url-pattern> 
   </servlet-mapping>
 </web-app>
