@@ -110,28 +110,35 @@ public class SimpleServlet extends HttpServlet {
         });
         */
 //        LoggingResponseWrapper wrappedResponse = new LoggingResponseWrapper(response);
-            Optional<UserProfile> opt = manager.getProfile();
-            UserProfile profile = opt.get();
-            String uuid = profile.getId(); 
-            
-            // Extract attributes (Keycloak standardizes these as strings)
-            String email = (String) profile.getAttribute("email");
-            String firstName = (String) profile.getAttribute("given_name");
-            String lastName = (String) profile.getAttribute("family_name");
-
+        
         response.setContentType("text/plain");
         PrintWriter responseWriter = response.getWriter();
 		String msg = msgOut.toString();
 		System.out.println(msg);
 		responseWriter.println(msg);
-        System.out.println("User UUID: " + uuid);
-        responseWriter.println("User UUID: " + uuid);
-        System.out.println("User Email: " + email);
-        responseWriter.println("User Email: " + email);
-        System.out.println("User Name: " + lastName + ", " + firstName);
-        responseWriter.println("User Name: " + lastName + ", " + firstName);
-        System.out.println("Full Profile Data: " + profile.getAttributes());
-        responseWriter.println("Full Profile Data: " + profile.getAttributes());
+        
+        Optional<UserProfile> opt = manager.getProfile();
+        if ( opt.isPresent()) {
+            UserProfile profile = opt.get();
+            String uuid = profile.getId(); 
+                
+            // Extract attributes (Keycloak standardizes these as strings)
+            String email = (String) profile.getAttribute("email");
+            String firstName = (String) profile.getAttribute("given_name");
+            String lastName = (String) profile.getAttribute("family_name");
+
+            System.out.println("User UUID: " + uuid);
+            responseWriter.println("User UUID: " + uuid);
+            System.out.println("User Email: " + email);
+            responseWriter.println("User Email: " + email);
+            System.out.println("User Name: " + lastName + ", " + firstName);
+            responseWriter.println("User Name: " + lastName + ", " + firstName);
+            System.out.println("Full Profile Data: " + profile.getAttributes());
+            responseWriter.println("Full Profile Data: " + profile.getAttributes());
+        } else {
+        	System.out.println("No User Profile information.");
+            responseWriter.println("No User Profile information");
+        }
         dumpRequestHeaders(request, responseWriter);
         dumpResponseHeaders(response, responseWriter);
         responseWriter.flush();

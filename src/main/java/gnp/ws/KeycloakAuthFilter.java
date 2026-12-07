@@ -41,7 +41,7 @@ import java.util.Map;
 import static gnp.ws.Details.*;
 
 
-@WebFilter("/*")
+//@WebFilter("/*")
 public class KeycloakAuthFilter implements Filter {
 
 //    private SecurityFilter securityFilter;
