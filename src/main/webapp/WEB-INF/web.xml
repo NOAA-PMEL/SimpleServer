@@ -22,7 +22,7 @@
     <description>A basic servlet server</description>
     <display-name>SimpleServer</display-name>
     <servlet-name>SimpleServer</servlet-name>
-    <servlet-class>gnp.ws.SimpleServer</servlet-class>
+    <servlet-class>gnp.ws.SimpleServlet</servlet-class>
   </servlet>
   <servlet-mapping>
     <servlet-name>SimpleServer</servlet-name>
