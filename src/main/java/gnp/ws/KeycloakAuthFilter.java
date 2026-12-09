@@ -68,7 +68,7 @@ public class KeycloakAuthFilter implements Filter {
         keycloakClient.setName(KEYCLOAK_CLIENT_NAME);
         keycloakClient.setCallbackUrl(CALLBACK_URL); 
 
-        System.out.println("KeycloakAuthFilter CALLBACK: " + CALLBACK_URL);
+//        System.out.println("KeycloakAuthFilter CALLBACK: " + CALLBACK_URL);
         var config = new Config(keycloakClient);
         config.setHttpActionAdapter(JEEHttpActionAdapter.INSTANCE);
 
@@ -86,6 +86,7 @@ public class KeycloakAuthFilter implements Filter {
     	
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
+        System.out.println("KeycloakAuthFilter init()");
         if ( disableSslVerification ) {
             System.out.println("*** WARNING: Disabling SSL Certificate Verification for testing.");
             disableSslVerification();
@@ -128,6 +129,9 @@ public class KeycloakAuthFilter implements Filter {
         var path = req.getRequestURI().substring(req.getContextPath().length());
 
         String client = "SDIS";
+        
+        System.out.println("KeycloakAuthFilter doFilter:"+ path);
+        SimpleServlet.dumpRequestHeaders(req, null);
         
         SecurityFilter securityFilter = keycloakSecurityFilterMap.get(client);
         

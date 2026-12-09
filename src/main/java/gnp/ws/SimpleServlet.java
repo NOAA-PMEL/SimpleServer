@@ -68,6 +68,9 @@ public class SimpleServlet extends HttpServlet {
 												.append("\n\t")
                                                 .append("with scheme:")
 												.append(request.getScheme());
+		
+		var path = request.getRequestURI().substring(request.getContextPath().length());
+		System.out.println("simpleservlet service " + method +": "+ path );
         
 		// 1. Wrap the request in pac4j's context
         JEEFrameworkParameters parameters = new JEEFrameworkParameters(request, response);
@@ -145,15 +148,15 @@ public class SimpleServlet extends HttpServlet {
         response.flushBuffer();
 	}
     
-	protected void dumpRequestHeaders(HttpServletRequest req, PrintWriter writer) {
+	public static void dumpRequestHeaders(HttpServletRequest req, PrintWriter writer) {
     	Enumeration<String> headerNames = req.getHeaderNames();
         System.out.println(">>> Request Headers:");
-        writer.println(">>> Request Headers:");
+        if ( writer != null ) writer.println(">>> Request Headers:");
         while (headerNames.hasMoreElements()) {
         	String name = headerNames.nextElement();
         	String header = req.getHeader(name);
             System.out.println("  " + name + " :\t" + header);
-            writer.println("  " + name + " :\t" + header);
+            if ( writer != null ) writer.println("  " + name + " :\t" + header);
         }
 	}
 	protected void dumpResponseHeaders(HttpServletResponse resp, PrintWriter writer) {
